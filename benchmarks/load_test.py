@@ -1,6 +1,8 @@
 """Closed-loop load test against the gateway (or a single server) with answer checking.
 
-Each worker keeps one request in flight. Requests alternate between the base model on
+Each worker keeps one request in flight. The client is aiohttp: an httpx client collapsed
+to ~160 req/s at 64 connections even against a trivial endpoint, which would have measured
+the load generator instead of the system. Requests alternate between the base model on
 addition (``model=arith``) and the SFT+DPO adapter on subtraction (``model=sub``) using
 held-out test problems, so the run also verifies that multi-LoRA routing returns correct answers
 under load. Tenants rotate across the supplied API keys.
@@ -19,7 +21,7 @@ import time
 from collections import Counter
 from typing import Any
 
-import httpx
+import aiohttp
 
 from nanoserve import arith
 
@@ -58,8 +60,9 @@ async def run_level(
     probs = problems(4096)
     counter = itertools.count()
     records: list[dict[str, Any]] = []
-    limits = httpx.Limits(max_connections=concurrency + 8)
-    async with httpx.AsyncClient(timeout=60.0, limits=limits) as client:
+    connector = aiohttp.TCPConnector(limit=concurrency + 8)
+    timeout = aiohttp.ClientTimeout(total=60.0)
+    async with aiohttp.ClientSession(connector=connector, timeout=timeout) as client:
         t0 = time.perf_counter()
         deadline = t0 + duration_s
 
@@ -74,16 +77,18 @@ async def run_level(
                 start = time.perf_counter()
                 rec: dict[str, Any] = {"t": start - t0, "model": pr["model"]}
                 try:
-                    r = await client.post(f"{url}/v1/completions", json=body, headers=headers)
-                    rec["status"] = r.status_code
-                    if r.status_code == 200:
-                        out = r.json()
+                    async with client.post(
+                        f"{url}/v1/completions", json=body, headers=headers
+                    ) as r:
+                        rec["status"] = r.status
+                        out = await r.json(content_type=None)
+                    if rec["status"] == 200:
                         rec["correct"] = out["choices"][0]["text"] == pr["expected"]
                         rec["tokens"] = out["usage"]["completion_tokens"]
                         gw = out.get("gateway", {})
                         rec["backend"] = gw.get("backend", out.get("backend"))
                         rec["attempts"] = gw.get("attempts", 1)
-                except httpx.HTTPError as e:
+                except (aiohttp.ClientError, asyncio.TimeoutError) as e:
                     rec["status"] = type(e).__name__
                 rec["latency_s"] = time.perf_counter() - start
                 records.append(rec)
