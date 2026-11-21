@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Train every model behind results/ . Usage: scripts/train_all.sh <shakespeare|control|arith>
+# Train every model behind results/ .
+# Usage: scripts/train_all.sh <shakespeare|control|arith|ex3>
 # GPU indices follow nvidia-smi (PCI bus) order: 0 = RTX 3090, 1 = RTX 4090 on the dev box.
 set -euo pipefail
 export CUDA_DEVICE_ORDER=PCI_BUS_ID PYTHONUNBUFFERED=1
@@ -28,6 +29,17 @@ case "$1" in
     $PY -m nanoserve.sft --base checkpoints/arith.pt --steps 100 --eval-interval 25 \
       --out adapters/sub_sft_weak.pt --results results/arith_sft_weak.json
     $PY scripts/dpo_sweep.py
+    ;;
+  ex3)  # pretrain on TinyStories (one pass, no dropout), then fine-tune on Shakespeare
+    export CUDA_VISIBLE_DEVICES=${GPU:-1}
+    $PY -m nanoserve.train "${FAST[@]}" --data data/tinystories.txt --dropout 0.0 \
+      --max-iters 15000 --eval-interval 1000 --eval-iters 100 --out checkpoints/tinystories.pt \
+      --log results/ex3_pretrain.jsonl --results results/ex3_pretrain.json
+    for lr in 1e-4 3e-4; do
+      $PY -m nanoserve.train "${FAST[@]}" --init-from checkpoints/tinystories.pt --lr "$lr" \
+        --out "checkpoints/shakespeare_ft_lr$lr.pt" --log "results/ex3_finetune_lr$lr.jsonl" \
+        --results "results/ex3_finetune_lr$lr.json"
+    done
     ;;
   *) echo "unknown target $1" >&2; exit 1 ;;
 esac
