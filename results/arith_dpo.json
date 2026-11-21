@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-21T14:05:02Z",
+    "git_sha": "644ae1009875e45fd98cdc25558ca7b8789c7410",
+    "torch": "2.5.1+cu121",
+    "cuda_runtime": "12.1",
+    "python": "3.10.12",
+    "command": "finalize_arith.py",
+    "cuda_visible_devices": "0",
+    "gpus": [
+      "NVIDIA GeForce RTX 3090"
+    ],
+    "driver": "545.29.06"
+  },
+  "op": "-",
+  "beta": 0.5,
+  "lr": 1e-05,
+  "nll_weight": 0.0,
+  "dpo_weight": 1.0,
+  "pairs": 20000,
+  "steps": 500,
+  "batch_size": 256,
+  "sample_temperature": 1.0,
+  "frac_on_policy_negatives": 0.0004999999655410647,
+  "acc_sft": {
+    "dev": 1.0,
+    "test": 1.0
+  },
+  "acc_dpo": {
+    "dev": 0.9995999932289124,
+    "test": 0.9997752904891968
+  },
+  "dev_problems": 10000,
+  "test_problems": 40050,
+  "adapter_file_bytes": 533750,
+  "train_s": 9.599245270714164,
+  "log": [
+    {
+      "step": 100,
+      "loss": 0.6355016231536865,
+      "reward_accuracy": 0.87109375,
+      "mean_margin": 0.1387137472629547,
+      "chosen_logp_delta": 3.239653779019136e-06,
+      "dev_acc_-": 1.0
+    },
+    {
+      "step": 200,
+      "loss": 0.603624165058136,
+      "reward_accuracy": 0.8515625,
+      "mean_margin": 0.24086116254329681,
+      "chosen_logp_delta": -0.00012323804548941553,
+      "dev_acc_-": 0.9998000264167786
+    },
+    {
+      "step": 300,
+      "loss": 0.5611677765846252,
+      "reward_accuracy": 0.8671875,
+      "mean_margin": 0.4149733781814575,
+      "chosen_logp_delta": -8.442028047284111e-05,
+      "dev_acc_-": 0.9998000264167786
+    },
+    {
+      "step": 400,
+      "loss": 0.5545719861984253,
+      "reward_accuracy": 0.86328125,
+      "mean_margin": 0.4314412772655487,
+      "chosen_logp_delta": -4.61634190287441e-05,
+      "dev_acc_-": 0.9995999932289124
+    },
+    {
+      "step": 500,
+      "loss": 0.5582956671714783,
+      "reward_accuracy": 0.84765625,
+      "mean_margin": 0.4200168251991272,
+      "chosen_logp_delta": 3.719930100487545e-05,
+      "dev_acc_-": 0.9995999932289124
+    }
+  ]
+}

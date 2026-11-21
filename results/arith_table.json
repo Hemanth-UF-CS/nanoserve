@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-21T14:05:20Z",
+    "git_sha": "644ae1009875e45fd98cdc25558ca7b8789c7410",
+    "torch": "2.5.1+cu121",
+    "cuda_runtime": "12.1",
+    "python": "3.10.12",
+    "command": "finalize_arith.py",
+    "cuda_visible_devices": "0",
+    "gpus": [
+      "NVIDIA GeForce RTX 3090"
+    ],
+    "driver": "545.29.06"
+  },
+  "test_problems": 40050,
+  "rows": [
+    {
+      "model": "base",
+      "op": "+",
+      "accuracy": 1.0
+    },
+    {
+      "model": "base",
+      "op": "-",
+      "accuracy": 0.001972534228116274
+    },
+    {
+      "model": "sft",
+      "op": "-",
+      "accuracy": 1.0
+    },
+    {
+      "model": "sft+dpo",
+      "op": "-",
+      "accuracy": 0.9997752904891968
+    },
+    {
+      "model": "sft_weak",
+      "op": "-",
+      "accuracy": 0.13465668261051178
+    },
+    {
+      "model": "sft_weak+dpo",
+      "op": "-",
+      "accuracy": 0.9157053828239441
+    },
+    {
+      "model": "sft (adapter off)",
+      "op": "+",
+      "accuracy": 1.0
+    },
+    {
+      "model": "sft+dpo (adapter off)",
+      "op": "+",
+      "accuracy": 1.0
+    },
+    {
+      "model": "sft_weak (adapter off)",
+      "op": "+",
+      "accuracy": 1.0
+    },
+    {
+      "model": "sft_weak+dpo (adapter off)",
+      "op": "+",
+      "accuracy": 1.0
+    }
+  ],
+  "plus_with_adapter_on": {
+    "sft": 0.0020474407356232405,
+    "sft+dpo": 0.002247191034257412,
+    "sft_weak": 0.00431960029527545,
+    "sft_weak+dpo": 0.0020724094938486814
+  }
+}

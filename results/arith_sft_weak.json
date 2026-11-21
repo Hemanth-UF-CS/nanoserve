@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-21T13:39:13Z",
+    "git_sha": "4c6c70f3236261761b07a158dd9e4fb287adeb6f",
+    "torch": "2.5.1+cu121",
+    "cuda_runtime": "12.1",
+    "python": "3.10.12",
+    "command": "sft.py --base checkpoints/arith.pt --steps 100 --eval-interval 25 --out adapters/sub_sft_weak.pt --results results/arith_sft_weak.json",
+    "cuda_visible_devices": "0",
+    "gpus": [
+      "NVIDIA GeForce RTX 3090"
+    ],
+    "driver": "545.29.06"
+  },
+  "op": "-",
+  "rank": 8,
+  "alpha": 16.0,
+  "targets": [
+    "attn.qkv",
+    "attn.proj",
+    "ffwd.fc1",
+    "ffwd.fc2"
+  ],
+  "trainable_params": 131072,
+  "base_params": 3167245,
+  "trainable_pct_of_base": 4.138359994253681,
+  "adapter_file_bytes": 534442,
+  "steps": 100,
+  "train_s": 2.299239259213209,
+  "log": [
+    {
+      "step": 25,
+      "loss": 1.6822445392608643,
+      "dev_acc_-": 0.005400000140070915
+    },
+    {
+      "step": 50,
+      "loss": 1.3905576467514038,
+      "dev_acc_-": 0.03720000013709068
+    },
+    {
+      "step": 75,
+      "loss": 0.9675047397613525,
+      "dev_acc_-": 0.11739999800920486
+    },
+    {
+      "step": 100,
+      "loss": 0.8870260119438171,
+      "dev_acc_-": 0.13179999589920044
+    }
+  ]
+}
