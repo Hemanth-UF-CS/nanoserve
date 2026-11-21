@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-21T13:32:33Z",
+    "git_sha": "b45654661993e97f3a81e66e2df6494b752e7b00",
+    "torch": "2.5.1+cu121",
+    "cuda_runtime": "12.1",
+    "python": "3.10.12",
+    "command": "bench_train.py",
+    "cuda_visible_devices": null,
+    "gpus": [
+      "NVIDIA GeForce RTX 3090",
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "driver": "545.29.06"
+  },
+  "config": "lecture (6L/6H/384d, block 256, batch 64)",
+  "runs": [
+    {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "variant": "fp32",
+      "tokens_per_s": 163265.721406424,
+      "peak_mem_bytes": 3624741888,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 1.0
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "variant": "tf32",
+      "tokens_per_s": 204916.81018139498,
+      "peak_mem_bytes": 3625790464,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 1.2551122698394674
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "variant": "bf16",
+      "tokens_per_s": 280958.7328918878,
+      "peak_mem_bytes": 2509755904,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 1.7208678617386302
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "variant": "bf16+sdpa",
+      "tokens_per_s": 450328.1415521257,
+      "peak_mem_bytes": 1446325248,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 2.758252851075245
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "variant": "bf16+sdpa+compile",
+      "tokens_per_s": 533094.1815700663,
+      "peak_mem_bytes": 1730668544,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 3.265193556723479
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "variant": "fp32",
+      "tokens_per_s": 262154.47946466913,
+      "peak_mem_bytes": 3624741888,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 1.0
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "variant": "tf32",
+      "tokens_per_s": 333115.7014163568,
+      "peak_mem_bytes": 3625790464,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 1.2706847584546088
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "variant": "bf16",
+      "tokens_per_s": 487131.7656535879,
+      "peak_mem_bytes": 2508609024,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 1.858185931624484
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "variant": "bf16+sdpa",
+      "tokens_per_s": 980579.4587757499,
+      "peak_mem_bytes": 1446525440,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 3.740464251376272
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "variant": "bf16+sdpa+compile",
+      "tokens_per_s": 1120875.6329299444,
+      "peak_mem_bytes": 1730668544,
+      "steps": 300,
+      "tokens_per_step": 16384,
+      "speedup_vs_fp32": 4.275630289510297
+    }
+  ]
+}
