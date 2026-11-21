@@ -26,8 +26,21 @@ def test_future_tokens_do_not_affect_past(tiny_model):
 
 def test_attention_scaled_by_head_size():
     """Lecture correction: scores are scaled by head_size**-0.5, not n_embd**-0.5."""
-    model = GPT(tiny_config(n_head=4))
-    assert model.blocks[0].attn.head_dim == 8
+    torch.manual_seed(0)
+    attn = GPT(tiny_config(n_head=4)).eval().blocks[0].attn
+    x = torch.randn(2, 8, 32)
+    q, k, v = attn.qkv(x).split(32, dim=2)
+    q, k, v = (t.view(2, 8, 4, 8).transpose(1, 2) for t in (q, k, v))
+    mask = torch.tril(torch.ones(8, 8, dtype=torch.bool))
+
+    def manual(scale: float) -> torch.Tensor:
+        att = (q @ k.transpose(-2, -1) * scale).masked_fill(~mask, float("-inf"))
+        y = (att.softmax(-1) @ v).transpose(1, 2).reshape(2, 8, 32)
+        return attn.proj(y)
+
+    out = attn(x)
+    torch.testing.assert_close(out, manual(8**-0.5))
+    assert not torch.allclose(out, manual(32**-0.5), atol=1e-4)
 
 
 @pytest.mark.parametrize("device", DEVICES)
