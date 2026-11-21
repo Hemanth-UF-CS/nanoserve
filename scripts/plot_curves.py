@@ -36,7 +36,7 @@ def style(ax: plt.Axes, title: str, ylabel: str) -> None:
 
 
 def plot_runs(ax: plt.Axes, runs: dict[str, str], train_too: bool, ymax: float) -> None:
-    for color, (label, name) in zip(SERIES, runs.items(), strict=False):
+    for i, (color, (label, name)) in enumerate(zip(SERIES, runs.items(), strict=False)):
         rows = load(name)
         steps = [r["step"] for r in rows]
         val = [r["val_loss"] for r in rows]
@@ -48,7 +48,7 @@ def plot_runs(ax: plt.Axes, runs: dict[str, str], train_too: bool, ymax: float) 
         ax.plot(best["step"], best["val_loss"], "o", color=color, markersize=8,
                 markeredgecolor=SURFACE, markeredgewidth=2)  # fmt: skip
         ax.annotate(f"{best['val_loss']:.3f}", (best["step"], best["val_loss"]),
-                    textcoords="offset points", xytext=(0, -16), ha="center",
+                    textcoords="offset points", xytext=(0, -16 - 12 * i), ha="center",
                     color=INK, fontsize=8)  # fmt: skip
     ax.set_ylim(top=ymax)
     ax.legend(frameon=False, fontsize=8, labelcolor=INK)
@@ -60,7 +60,11 @@ def main() -> None:
     if (RESULTS / "shakespeare_fp32_control.jsonl").exists():
         runs["learned pos, fp32 control"] = "shakespeare_fp32_control"
     plot_runs(ax, runs, train_too=True, ymax=2.2)
-    style(ax, "Tiny Shakespeare, lecture config (dot = best val)", "loss")
+    style(
+        ax,
+        "Tiny Shakespeare, lecture config (dot = best val; fp32 control overlaps learned pos)",
+        "loss",
+    )
     fig.tight_layout()
     fig.savefig(RESULTS / "shakespeare_loss.png", dpi=150)
 
