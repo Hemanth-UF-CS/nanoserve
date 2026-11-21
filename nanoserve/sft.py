@@ -28,7 +28,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     lora.add_adapter(model, args.name, r=args.rank, alpha=args.alpha, targets=SFT_TARGETS)
     trainable = lora.mark_only_adapter_trainable(model, args.name)
     lora.set_adapter(model, args.name)
-    train_pairs, test_pairs = arith.split_pairs()
+    train_pairs, _ = arith.split_pairs()
+    dev_pairs, _ = arith.dev_test_split()
     opt = torch.optim.AdamW(lora.lora_parameters(model, args.name), lr=args.lr, weight_decay=0.0)
     sched = torch.optim.lr_scheduler.OneCycleLR(
         opt, max_lr=args.lr, total_steps=args.steps, pct_start=0.05
@@ -46,10 +47,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         opt.step()
         sched.step()
         if step % args.eval_interval == 0 or step == args.steps:
-            acc = arith.accuracy(model, args.op, test_pairs[: args.eval_n], args.name)
+            acc = arith.accuracy(model, args.op, dev_pairs[: args.eval_n], args.name)
             lora.set_adapter(model, args.name)
             model.train()
-            row = {"step": step, "loss": loss.item(), f"heldout_acc_{args.op}": acc}
+            row = {"step": step, "loss": loss.item(), f"dev_acc_{args.op}": acc}
             log.append(row)
             print(json.dumps(row))
     size = lora.save_adapter(model, args.name, args.out, op=args.op, base=args.base)

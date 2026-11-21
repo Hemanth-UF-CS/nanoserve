@@ -166,7 +166,7 @@ def main() -> None:
         arith_base, _ = load_checkpoint(args.arith_ckpt, device)
         arith_base.set_sdpa(True)
         arith_variants = precision_variants(arith_base)
-        _, test_pairs = arith.split_pairs()
+        _, test_pairs = arith.dev_test_split()
     for name, m in variants.items():
         warm(m, specs, 64)
         run, kv = engine_runner(m, 64, "continuous")
@@ -178,7 +178,7 @@ def main() -> None:
             **measure(run, specs, device),
         }
         if arith_variants:
-            row["arith_plus_heldout_acc"] = arith.accuracy(arith_variants[name], "+", test_pairs)
+            row["arith_plus_test_acc"] = arith.accuracy(arith_variants[name], "+", test_pairs)
         print(row)
         result["precision"].append(row)
 

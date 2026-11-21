@@ -8,6 +8,7 @@ policy* when that sample is wrong (on-policy negatives), otherwise a one-digit c
 the correct answer.
 
     loss = -log sigmoid(beta * [(log pi(c) - log ref(c)) - (log pi(r) - log ref(r))])
+           - nll_weight * mean log pi(c) / answer_len          (optional, RPO-style)
 
     python -m nanoserve.dpo --base checkpoints/arith.pt --sft adapters/sub_sft.pt \
         --out adapters/sub_dpo.pt
@@ -96,8 +97,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     model.set_sdpa(True)
     lora.load_adapter(model, "ref", args.sft)
     lora.copy_adapter(model, "ref", "policy")
-    train_pairs, test_pairs = arith.split_pairs()
-    acc_before = arith.accuracy(model, args.op, test_pairs, "ref")
+    train_pairs, _ = arith.split_pairs()
+    dev_pairs, test_pairs = arith.dev_test_split()
+    before = {
+        "dev": arith.accuracy(model, args.op, dev_pairs, "ref"),
+        "test": arith.accuracy(model, args.op, test_pairs, "ref"),
+    }
 
     prompt, chosen, rejected, frac_on_policy = build_pairs(
         model, "ref", args.op, train_pairs, args.pairs, args.sample_temperature, args.seed
@@ -122,41 +127,49 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         pi_c, pi_r = both.chunk(2)
         margin = (pi_c - ref_c[b]) - (pi_r - ref_r[b])
         loss = -F.logsigmoid(args.beta * margin).mean()
+        if args.nll_weight:  # RPO-style anchor: keep the chosen answer likely, not just ranked
+            loss = loss - args.nll_weight * pi_c.mean() / arith.ANSWER_LEN
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
         if step % args.eval_interval == 0 or step == args.steps:
-            acc = arith.accuracy(model, args.op, test_pairs[: args.eval_n], "policy")
+            acc = arith.accuracy(model, args.op, dev_pairs[: args.eval_n], "policy")
             row = {
                 "step": step,
                 "loss": loss.item(),
                 "reward_accuracy": (margin > 0).float().mean().item(),
                 "mean_margin": (args.beta * margin).mean().item(),
-                f"heldout_acc_{args.op}_subset": acc,
+                "chosen_logp_delta": (pi_c - ref_c[b]).mean().item(),
+                f"dev_acc_{args.op}": acc,
             }
             log.append(row)
             print(json.dumps(row))
-    acc_after = arith.accuracy(model, args.op, test_pairs, "policy")
+    after = {
+        "dev": arith.accuracy(model, args.op, dev_pairs, "policy"),
+        "test": arith.accuracy(model, args.op, test_pairs, "policy"),
+    }
     size = lora.save_adapter(model, "policy", args.out, op=args.op, base=args.base, sft=args.sft)
     return {
         "op": args.op,
         "beta": args.beta,
         "lr": args.lr,
+        "nll_weight": args.nll_weight,
         "pairs": args.pairs,
         "steps": args.steps,
         "batch_size": args.batch_size,
         "sample_temperature": args.sample_temperature,
         "frac_on_policy_negatives": frac_on_policy,
-        "heldout_acc_sft": acc_before,
-        "heldout_acc_dpo": acc_after,
-        "heldout_problems": len(test_pairs),
+        "acc_sft": before,
+        "acc_dpo": after,
+        "dev_problems": len(dev_pairs),
+        "test_problems": len(test_pairs),
         "adapter_file_bytes": size,
         "train_s": time.perf_counter() - t0,
         "log": log,
     }
 
 
-def main(argv: list[str] | None = None) -> None:
+def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--base", required=True)
     p.add_argument("--sft", required=True, help="SFT adapter used as init and reference")
@@ -164,6 +177,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", default="adapters/sub_dpo.pt")
     p.add_argument("--beta", type=float, default=0.1)
     p.add_argument("--lr", type=float, default=1e-4)
+    p.add_argument("--nll-weight", type=float, default=0.0, help="NLL on chosen (RPO)")
     p.add_argument("--steps", type=int, default=500)
     p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--pairs", type=int, default=20000)
@@ -173,7 +187,11 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--seed", type=int, default=1337)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--results", default="results/arith_dpo.json")
-    args = p.parse_args(argv)
+    return p
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
     payload = run(args)
     write_result(args.results, payload)
     print(json.dumps({k: v for k, v in payload.items() if k != "log"}, indent=2))

@@ -5,7 +5,9 @@ is written *reversed* (least-significant digit first), so the model can emit car
 order it computes them. Loss is applied to the answer tokens only.
 
 Held-out split: problems are split on the unordered operand pair, so ``a+b`` and ``b+a`` (and
-the single subtraction ``max-min``) always land on the same side of the split.
+the single subtraction ``max-min``) always land on the same side of the split. The held-out
+problems are further split into dev (monitoring, hyper-parameter selection) and test (the
+only numbers reported in the results table).
 
     python -m nanoserve.arith pretrain --out checkpoints/arith.pt
     python -m nanoserve.arith table --base checkpoints/arith.pt --adapters sft=a.pt dpo=b.pt
@@ -30,6 +32,7 @@ TOK = CharTokenizer(VOCAB)
 PROMPT_LEN = 8  # "123+045="
 ANSWER_LEN = 4
 SEQ_LEN = PROMPT_LEN + ANSWER_LEN
+DEV_SIZE = 10_000  # first DEV_SIZE held-out problems: monitoring and hyper-parameter selection
 
 
 def operands(op: str, pair: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
@@ -47,6 +50,12 @@ def split_pairs(test_frac: float = 0.1, seed: int = 0) -> tuple[torch.Tensor, to
     perm = canon[torch.randperm(len(canon), generator=torch.Generator().manual_seed(seed))]
     n_test = int(test_frac * len(perm))
     return perm[n_test:], perm[:n_test]
+
+
+def dev_test_split() -> tuple[torch.Tensor, torch.Tensor]:
+    """Held-out problems split into dev (selection) and test (reported numbers only)."""
+    _, heldout = split_pairs()
+    return heldout[:DEV_SIZE], heldout[DEV_SIZE:]
 
 
 def _digits(x: torch.Tensor, n: int) -> torch.Tensor:
@@ -117,7 +126,8 @@ def accuracy(model: GPT, op: str, pairs: torch.Tensor, adapter: str | None = Non
 def pretrain(args: argparse.Namespace) -> dict[str, Any]:
     device = torch.device(args.device)
     torch.manual_seed(args.seed)
-    train_pairs, test_pairs = split_pairs()
+    train_pairs, _ = split_pairs()
+    dev_pairs, _ = dev_test_split()
     cfg = GPTConfig(
         vocab_size=len(VOCAB),
         block_size=16,
@@ -144,9 +154,9 @@ def pretrain(args: argparse.Namespace) -> dict[str, Any]:
         opt.step()
         sched.step()
         if step % args.eval_interval == 0 or step == args.steps:
-            acc = accuracy(model, "+", test_pairs[: args.eval_n])
+            acc = accuracy(model, "+", dev_pairs[: args.eval_n])
             model.train()
-            row = {"step": step, "loss": loss.item(), "heldout_acc_plus": acc}
+            row = {"step": step, "loss": loss.item(), "dev_acc_plus": acc}
             log.append(row)
             print(json.dumps(row))
     save_checkpoint(args.out, model, VOCAB, train_args=vars(args))
@@ -160,9 +170,9 @@ def pretrain(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def table(args: argparse.Namespace) -> dict[str, Any]:
-    """Evaluate base and adapters on the full held-out sets for '+' and '-'."""
+    """Evaluate base and adapters on the held-out *test* problems for '+' and '-'."""
     model, _ = load_checkpoint(args.base, args.device)
-    _, test_pairs = split_pairs()
+    _, test_pairs = dev_test_split()
     names = []
     for spec in args.adapters:
         name, path = spec.split("=", 1)
@@ -185,7 +195,7 @@ def table(args: argparse.Namespace) -> dict[str, Any]:
             }
         )
     plus_with = {n: accuracy(model, "+", test_pairs, n) for n in names}
-    return {"heldout_problems": len(test_pairs), "rows": rows, "plus_with_adapter_on": plus_with}
+    return {"test_problems": len(test_pairs), "rows": rows, "plus_with_adapter_on": plus_with}
 
 
 def main(argv: list[str] | None = None) -> None:

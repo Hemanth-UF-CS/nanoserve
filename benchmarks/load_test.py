@@ -2,7 +2,7 @@
 
 Each worker keeps one request in flight. Requests alternate between the base model on
 addition (``model=arith``) and the SFT+DPO adapter on subtraction (``model=sub``) using
-held-out problems, so the run also verifies that multi-LoRA routing returns correct answers
+held-out test problems, so the run also verifies that multi-LoRA routing returns correct answers
 under load. Tenants rotate across the supplied API keys.
 
     python benchmarks/load_test.py --url http://127.0.0.1:8000 --concurrency 1 8 32 64 \
@@ -25,7 +25,7 @@ from nanoserve import arith
 
 
 def problems(n: int, seed: int = 0) -> list[dict[str, Any]]:
-    _, test_pairs = arith.split_pairs()
+    _, test_pairs = arith.dev_test_split()
     out = []
     for i, op in zip(range(n), itertools.cycle("+-"), strict=False):
         pair = test_pairs[(seed + i * 7919) % len(test_pairs)][None]
