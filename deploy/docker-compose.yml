@@ -1,0 +1,35 @@
+# Two model servers (one per GPU) behind the gateway, scraped by Prometheus.
+# Expects checkpoints/ and adapters/ from the v0.1.0 release in the repo root.
+services:
+  server-3090:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    command: >-
+      nanoserve.server --host 0.0.0.0 --port 8001 --name arith
+      --ckpt /app/checkpoints/arith.pt --adapter sub=/app/adapters/sub_dpo.pt
+    volumes: ["../checkpoints:/app/checkpoints:ro", "../adapters:/app/adapters:ro"]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, device_ids: ["0"], capabilities: [gpu] }]
+  server-4090:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    command: >-
+      nanoserve.server --host 0.0.0.0 --port 8002 --name arith
+      --ckpt /app/checkpoints/arith.pt --adapter sub=/app/adapters/sub_dpo.pt
+    volumes: ["../checkpoints:/app/checkpoints:ro", "../adapters:/app/adapters:ro"]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, device_ids: ["1"], capabilities: [gpu] }]
+  gateway:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    command: >-
+      nanoserve.gateway --host 0.0.0.0 --port 8000
+      --backend gpu3090=http://server-3090:8001,0.20
+      --backend gpu4090=http://server-4090:8002,0.35
+      --tenant key-alpha=alpha --tenant key-beta=beta
+    ports: ["8000:8000"]
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]

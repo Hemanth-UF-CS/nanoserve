@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: nanoserve-gateway
+    static_configs:
+      - targets: ["gateway:8000"]
+  - job_name: nanoserve-servers
+    static_configs:
+      - targets: ["server-3090:8001", "server-4090:8002"]
