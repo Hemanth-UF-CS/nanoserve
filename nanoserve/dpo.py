@@ -7,7 +7,7 @@ Preference pairs: chosen = the correct answer; rejected = an answer *sampled fro
 policy* when that sample is wrong (on-policy negatives), otherwise a one-digit corruption of
 the correct answer.
 
-    loss = -log sigmoid(beta * [(log pi(c) - log ref(c)) - (log pi(r) - log ref(r))])
+    loss = -dpo_weight * log sigmoid(beta * [(log pi(c) - log ref(c)) - (log pi(r) - log ref(r))])
            - nll_weight * mean log pi(c) / answer_len          (optional, RPO-style)
 
     python -m nanoserve.dpo --base checkpoints/arith.pt --sft adapters/sub_sft.pt \
@@ -126,7 +126,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         )
         pi_c, pi_r = both.chunk(2)
         margin = (pi_c - ref_c[b]) - (pi_r - ref_r[b])
-        loss = -F.logsigmoid(args.beta * margin).mean()
+        loss = -args.dpo_weight * F.logsigmoid(args.beta * margin).mean()
         if args.nll_weight:  # RPO-style anchor: keep the chosen answer likely, not just ranked
             loss = loss - args.nll_weight * pi_c.mean() / arith.ANSWER_LEN
         opt.zero_grad(set_to_none=True)
@@ -154,6 +154,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "beta": args.beta,
         "lr": args.lr,
         "nll_weight": args.nll_weight,
+        "dpo_weight": args.dpo_weight,
         "pairs": args.pairs,
         "steps": args.steps,
         "batch_size": args.batch_size,
@@ -178,6 +179,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--beta", type=float, default=0.1)
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--nll-weight", type=float, default=0.0, help="NLL on chosen (RPO)")
+    p.add_argument("--dpo-weight", type=float, default=1.0, help="0 = NLL-only control")
     p.add_argument("--steps", type=int, default=500)
     p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--pairs", type=int, default=20000)
