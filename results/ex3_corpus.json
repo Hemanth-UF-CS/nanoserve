@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-21T13:38:26Z",
+    "git_sha": "4c26f5b5ccf70eb4a733464c343d9662c0024a41",
+    "torch": "2.5.1+cu121",
+    "cuda_runtime": "12.1",
+    "python": "3.10.12",
+    "command": "prepare_tinystories.py",
+    "cuda_visible_devices": null,
+    "gpus": [
+      "NVIDIA GeForce RTX 4090",
+      "NVIDIA GeForce RTX 3090"
+    ],
+    "driver": "545.29.06"
+  },
+  "source": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStories-train.txt",
+  "bytes_downloaded": 262144000,
+  "chars_raw": 258758008,
+  "chars_kept": 257340291,
+  "frac_dropped": 0.005478929950643252,
+  "shakespeare_chars": 1115394
+}

@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-21T13:57:39Z",
+    "git_sha": "644ae1009875e45fd98cdc25558ca7b8789c7410",
+    "torch": "2.5.1+cu121",
+    "cuda_runtime": "12.1",
+    "python": "3.10.12",
+    "command": "train.py --dtype fp32 --log results/shakespeare_fp32_control.jsonl --results results/shakespeare_fp32_control.json",
+    "cuda_visible_devices": "0",
+    "gpus": [
+      "NVIDIA GeForce RTX 3090"
+    ],
+    "driver": "545.29.06"
+  },
+  "args": {
+    "data": "shakespeare",
+    "init_from": null,
+    "out": null,
+    "log": "results/shakespeare_fp32_control.jsonl",
+    "results": "results/shakespeare_fp32_control.json",
+    "sample_out": null,
+    "sample_chars": 2000,
+    "n_layer": 6,
+    "n_head": 6,
+    "n_embd": 384,
+    "block_size": 256,
+    "dropout": 0.2,
+    "rope": false,
+    "batch_size": 64,
+    "max_iters": 5000,
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "eval_interval": 500,
+    "eval_iters": 200,
+    "seed": 1337,
+    "dtype": "fp32",
+    "sdpa": false,
+    "compile": false,
+    "device": "cuda"
+  },
+  "summary": {
+    "params": 10788929,
+    "world_size": 1,
+    "steps": 5000,
+    "tokens_per_step": 16384,
+    "tokens_per_s": 151406.6522190905,
+    "final": {
+      "step": 5000,
+      "train_loss": 0.8659952282905579,
+      "val_loss": 1.556151270866394,
+      "elapsed_s": 706.2078270595521,
+      "tokens_per_s": 151406.6522190905
+    },
+    "best_val": {
+      "step": 3000,
+      "train_loss": 1.0781145095825195,
+      "val_loss": 1.480570673942566,
+      "elapsed_s": 439.5967357326299,
+      "tokens_per_s": 148231.76851501843
+    },
+    "wall_s": 706.2078919876367
+  },
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 4.298785209655762,
+      "val_loss": 4.304261684417725,
+      "elapsed_s": 16.02911200374365,
+      "tokens_per_s": null
+    },
+    {
+      "step": 500,
+      "train_loss": 1.7267783880233765,
+      "val_loss": 1.8766653537750244,
+      "elapsed_s": 89.2996838632971,
+      "tokens_per_s": 143672.95154611513
+    },
+    {
+      "step": 1000,
+      "train_loss": 1.4014976024627686,
+      "val_loss": 1.6330653429031372,
+      "elapsed_s": 163.0558283161372,
+      "tokens_per_s": 142615.9593937561
+    },
+    {
+      "step": 1500,
+      "train_loss": 1.2807087898254395,
+      "val_loss": 1.5435060262680054,
+      "elapsed_s": 235.78229305148125,
+      "tokens_per_s": 143216.38094868776
+    },
+    {
+      "step": 2000,
+      "train_loss": 1.2005773782730103,
+      "val_loss": 1.5070265531539917,
+      "elapsed_s": 305.4175055716187,
+      "tokens_per_s": 144749.03275653286
+    },
+    {
+      "step": 2500,
+      "train_loss": 1.1319423913955688,
+      "val_loss": 1.4866206645965576,
+      "elapsed_s": 372.96848425269127,
+      "tokens_per_s": 146620.1984886795
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.0781145095825195,
+      "val_loss": 1.480570673942566,
+      "elapsed_s": 439.5967357326299,
+      "tokens_per_s": 148231.76851501843
+    },
+    {
+      "step": 3500,
+      "train_loss": 1.0229607820510864,
+      "val_loss": 1.4875280857086182,
+      "elapsed_s": 505.77325065620244,
+      "tokens_per_s": 149565.36757629746
+    },
+    {
+      "step": 4000,
+      "train_loss": 0.9698694348335266,
+      "val_loss": 1.5079619884490967,
+      "elapsed_s": 571.6132250558585,
+      "tokens_per_s": 150722.9540589908
+    },
+    {
+      "step": 4500,
+      "train_loss": 0.9144270420074463,
+      "val_loss": 1.5242958068847656,
+      "elapsed_s": 640.8370460625738,
+      "tokens_per_s": 150500.40795039406
+    },
+    {
+      "step": 5000,
+      "train_loss": 0.8659952282905579,
+      "val_loss": 1.556151270866394,
+      "elapsed_s": 706.2078270595521,
+      "tokens_per_s": 151406.6522190905
+    }
+  ]
+}
