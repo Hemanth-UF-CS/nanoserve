@@ -42,6 +42,7 @@ def main() -> None:
                     "--eval-iters", "1", "--device", f"cuda:{dev}", *flags,
                 ]
             )  # fmt: skip
+            torch.cuda.set_device(dev)
             torch.cuda.reset_peak_memory_stats(dev)
             s = train(targs)
             row = {
