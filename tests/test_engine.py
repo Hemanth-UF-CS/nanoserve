@@ -21,9 +21,11 @@ def _ragged(n=7):
 
 @pytest.mark.parametrize("device", DEVICES)
 @pytest.mark.parametrize("policy", ["static", "continuous"])
-def test_ragged_batch_matches_one_at_a_time(device, policy):
+@pytest.mark.parametrize("rope", [False, True])
+def test_ragged_batch_matches_one_at_a_time(device, policy, rope):
+    """Batched, right-padded prefill of ragged prompts gives the same tokens as one-by-one."""
     torch.manual_seed(0)
-    model = GPT(tiny_config()).to(device).eval()
+    model = GPT(tiny_config(rope=rope)).to(device).eval()
     specs = _ragged()
     ref = [run_naive(model, [Request(p, n)])[0].output for p, n in specs]
     out = Engine(model, max_slots=3, policy=policy).run([Request(p, n) for p, n in specs])

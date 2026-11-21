@@ -145,13 +145,16 @@ class Engine:
     @torch.no_grad()
     def step(self) -> list[Request]:
         """Admit, prefill and decode once. Returns the requests that finished."""
-        admitted: set[int] = set()
+        admitted: list[tuple[Request, int]] = []
         if self.policy == "continuous" or not self.active:
             while self.waiting and self.free:
-                req = self.waiting.popleft()
-                self._prefill(req)
-                admitted.add(req.rid)
-        decode = [r for r in self.active.values() if r.rid not in admitted and not r.done]
+                req, slot = self.waiting.popleft(), self.free.pop()
+                self.active[slot] = req
+                admitted.append((req, slot))
+        if admitted:
+            self._prefill(admitted)
+        new = {r.rid for r, _ in admitted}
+        decode = [r for r in self.active.values() if r.rid not in new and not r.done]
         if decode:
             self._decode(decode)
         self.steps += 1
@@ -190,21 +193,32 @@ class Engine:
             if req.on_token is not None:  # after bookkeeping, so callbacks see final state
                 req.on_token(req, tok)
 
-    def _prefill(self, req: Request) -> None:
-        slot = self.free.pop()
-        self.active[slot] = req
-        idx = torch.tensor([req.prompt], device=self.device)
-        self._route([req])
+    def _prefill(self, batch: list[tuple[Request, int]]) -> None:
+        """Prefill every newly admitted request in one forward pass.
+
+        Prompts are right-padded to the longest one. Padding writes throwaway K/V at
+        positions past each prompt; the causal mask hides them and decoding overwrites
+        position p before any token can attend to it.
+        """
+        reqs = [r for r, _ in batch]
+        lens = [len(r.prompt) for r in reqs]
+        width = max(lens)
+        idx = torch.tensor([r.prompt + [0] * (width - n) for r, n in zip(reqs, lens, strict=True)],
+                           device=self.device)  # fmt: skip
+        self._route(reqs)
         logits = self.model.forward_cached(
             idx,
             self.cache,
-            torch.tensor([slot], device=self.device),
-            torch.zeros(1, dtype=torch.long, device=self.device),
-            kv_len=len(req.prompt),
+            torch.tensor([s for _, s in batch], device=self.device),
+            torch.zeros(len(batch), dtype=torch.long, device=self.device),
+            kv_len=width,
         )
-        self.pos[slot] = len(req.prompt)
-        tok = sample(logits[:, -1], [req.temperature], [req.top_k], self.generator)
-        self._emit([req], tok.tolist())
+        last = logits[torch.arange(len(batch), device=self.device),
+                      torch.tensor(lens, device=self.device) - 1]  # fmt: skip
+        for (_, slot), n in zip(batch, lens, strict=True):
+            self.pos[slot] = n
+        toks = sample(last, [r.temperature for r in reqs], [r.top_k for r in reqs], self.generator)
+        self._emit(reqs, toks.tolist())
 
     def _decode(self, reqs: list[Request]) -> None:
         slot_of = {r.rid: s for s, r in self.active.items()}
