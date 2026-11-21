@@ -5,6 +5,8 @@ python scripts/finalize_arith.py
 
 from __future__ import annotations
 
+import shutil
+
 from nanoserve import arith, dpo
 from nanoserve.env import read_result
 
@@ -19,11 +21,12 @@ def main() -> None:
         ]
     )  # fmt: skip
     weak = read_result("results/arith_dpo_sweep.json")["best_dpo_by_dev"]["weak"]
+    shutil.copy(weak["adapter"], "adapters/sub_sft_weak_dpo.pt")
     arith.main(
         [
             "table", "--base", "checkpoints/arith.pt",
             "--adapters", "sft=adapters/sub_sft.pt", "sft+dpo=adapters/sub_dpo.pt",
-            "sft_weak=adapters/sub_sft_weak.pt", f"sft_weak+dpo={weak['adapter']}",
+            "sft_weak=adapters/sub_sft_weak.pt", "sft_weak+dpo=adapters/sub_sft_weak_dpo.pt",
         ]
     )  # fmt: skip
 
