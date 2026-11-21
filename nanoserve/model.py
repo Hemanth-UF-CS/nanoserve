@@ -136,6 +136,7 @@ class CausalSelfAttention(nn.Module):
         pidx: torch.Tensor,
         cos: torch.Tensor | None,
         sin: torch.Tensor | None,
+        attn_bias: torch.Tensor,
         kv_len: int,
         full_slots: bool,
     ) -> torch.Tensor:
@@ -153,9 +154,8 @@ class CausalSelfAttention(nn.Module):
             keys, values = cache_k[:, :, :kv_len], cache_v[:, :, :kv_len]
         else:
             keys, values = cache_k[slots, :, :kv_len], cache_v[slots, :, :kv_len]
-        allowed = torch.arange(kv_len, device=x.device)[None, None, :] <= pidx[:, :, None]
         y = F.scaled_dot_product_attention(
-            q, keys.to(q.dtype), values.to(q.dtype), attn_mask=allowed[:, None]
+            q, keys.to(q.dtype), values.to(q.dtype), attn_mask=attn_bias
         )
         y = y.transpose(1, 2).contiguous().view(B, T, C)
         return self.proj(y)
@@ -267,9 +267,13 @@ class GPT(nn.Module):
             x = x + self.pos_emb(pidx)
         else:
             cos, sin = self.rope_cos[pidx][:, None], self.rope_sin[pidx][:, None]
+        # One additive mask for all layers: key j is visible to the token at position p iff j <= p.
+        allowed = torch.arange(kv_len, device=idx.device)[None, None, :] <= pidx[:, :, None]
+        attn_bias = torch.zeros(allowed.shape, dtype=x.dtype, device=idx.device)
+        attn_bias = attn_bias.masked_fill(~allowed, float("-inf"))[:, None]
         for i, block in enumerate(self.blocks):
             x = block.forward_cached(
-                x, cache.k[i], cache.v[i], slots, pidx, cos, sin, kv_len, full_slots
+                x, cache.k[i], cache.v[i], slots, pidx, cos, sin, attn_bias, kv_len, full_slots
             )
         return self.lm_head(self.ln_f(x))
 
