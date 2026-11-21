@@ -29,6 +29,7 @@ case "$1" in
     $PY -m nanoserve.sft --base checkpoints/arith.pt --steps 100 --eval-interval 25 \
       --out adapters/sub_sft_weak.pt --results results/arith_sft_weak.json
     $PY scripts/dpo_sweep.py
+    $PY scripts/finalize_arith.py
     ;;
   ex3)  # pretrain on TinyStories (one pass, no dropout), then fine-tune on Shakespeare
     export CUDA_VISIBLE_DEVICES=${GPU:-1}
