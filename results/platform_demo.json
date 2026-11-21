@@ -1,0 +1,1060 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-21T14:26:34Z",
+    "git_sha": "c94a7629f04258f7f465221e840867e3f1fd57b6-dirty",
+    "torch": "2.5.1+cu121",
+    "cuda_runtime": "12.1",
+    "python": "3.10.12",
+    "command": "platform_demo.py --out results/platform_demo.json",
+    "cuda_visible_devices": null,
+    "gpus": [
+      "NVIDIA GeForce RTX 3090",
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "driver": "545.29.06"
+  },
+  "servers": {
+    "gpu3090": {
+      "gpu_index_pci": "0",
+      "port": 8001,
+      "price_per_1k_tokens": 0.2
+    },
+    "gpu4090": {
+      "gpu_index_pci": "1",
+      "port": 8002,
+      "price_per_1k_tokens": 0.35
+    }
+  },
+  "server_startup_s": {
+    "gpu3090": 1.1546689998358488,
+    "gpu4090": 0.023488551378250122
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "duration_s": 15.002333225682378,
+      "requests": 1411,
+      "ok": 1411,
+      "failed": 0,
+      "failure_kinds": {},
+      "requests_per_s": 94.05203702478225,
+      "completion_tokens_per_s": 376.208148099129,
+      "latency_p50_s": 0.010598341003060341,
+      "latency_p95_s": 0.010905822739005089,
+      "latency_p99_s": 0.011023962870240211,
+      "answer_accuracy": 1.0,
+      "answer_accuracy_by_model": {
+        "arith": 1.0,
+        "sub": 1.0
+      },
+      "by_backend": {
+        "gpu3090": 1411
+      },
+      "retried_requests": 0
+    },
+    {
+      "concurrency": 8,
+      "duration_s": 15.011444931849837,
+      "requests": 7146,
+      "ok": 7146,
+      "failed": 0,
+      "failure_kinds": {},
+      "requests_per_s": 476.0367860950085,
+      "completion_tokens_per_s": 1904.147144380034,
+      "latency_p50_s": 0.01657894067466259,
+      "latency_p95_s": 0.01800418272614479,
+      "latency_p99_s": 0.018403450027108192,
+      "answer_accuracy": 1.0,
+      "answer_accuracy_by_model": {
+        "arith": 1.0,
+        "sub": 1.0
+      },
+      "by_backend": {
+        "gpu3090": 3633,
+        "gpu4090": 3513
+      },
+      "retried_requests": 0
+    },
+    {
+      "concurrency": 32,
+      "duration_s": 15.021891487762332,
+      "requests": 16359,
+      "ok": 16359,
+      "failed": 0,
+      "failure_kinds": {},
+      "requests_per_s": 1089.0106624273615,
+      "completion_tokens_per_s": 4356.042649709446,
+      "latency_p50_s": 0.02870079316198826,
+      "latency_p95_s": 0.03402478061616421,
+      "latency_p99_s": 0.03716014139354229,
+      "answer_accuracy": 1.0,
+      "answer_accuracy_by_model": {
+        "arith": 1.0,
+        "sub": 1.0
+      },
+      "by_backend": {
+        "gpu3090": 8264,
+        "gpu4090": 8095
+      },
+      "retried_requests": 0
+    },
+    {
+      "concurrency": 64,
+      "duration_s": 15.022975342348218,
+      "requests": 22215,
+      "ok": 22215,
+      "failed": 0,
+      "failure_kinds": {},
+      "requests_per_s": 1478.7350370853771,
+      "completion_tokens_per_s": 5914.940148341509,
+      "latency_p50_s": 0.04165395721793175,
+      "latency_p95_s": 0.05397750437259674,
+      "latency_p99_s": 0.08235525153577328,
+      "answer_accuracy": 1.0,
+      "answer_accuracy_by_model": {
+        "arith": 1.0,
+        "sub": 1.0
+      },
+      "by_backend": {
+        "gpu3090": 11457,
+        "gpu4090": 10758
+      },
+      "retried_requests": 0
+    }
+  ],
+  "failover": {
+    "concurrency": 32,
+    "duration_s": 40.083631712943316,
+    "requests": 38412,
+    "ok": 38412,
+    "failed": 0,
+    "failure_kinds": {},
+    "requests_per_s": 958.2964007624206,
+    "completion_tokens_per_s": 3833.1856030496824,
+    "latency_p50_s": 0.03268851898610592,
+    "latency_p95_s": 0.03841455467045307,
+    "latency_p99_s": 0.06349043361842632,
+    "answer_accuracy": 1.0,
+    "answer_accuracy_by_model": {
+      "arith": 1.0,
+      "sub": 1.0
+    },
+    "by_backend": {
+      "gpu3090": 25702,
+      "gpu4090": 12710
+    },
+    "retried_requests": 20,
+    "kill_at_s": 10.149418720975518,
+    "restart_at_s": 22.083814531564713,
+    "restart_ready_s": 1.2848207522183657,
+    "breaker_events": {
+      "gpu3090": [],
+      "gpu4090": [
+        {
+          "t": 13288393.587043408,
+          "from": "closed",
+          "to": "open"
+        },
+        {
+          "t": 13288396.58870887,
+          "from": "open",
+          "to": "half_open"
+        },
+        {
+          "t": 13288396.591529798,
+          "from": "half_open",
+          "to": "open"
+        },
+        {
+          "t": 13288399.603691433,
+          "from": "open",
+          "to": "half_open"
+        },
+        {
+          "t": 13288399.605572827,
+          "from": "half_open",
+          "to": "open"
+        },
+        {
+          "t": 13288402.610189946,
+          "from": "open",
+          "to": "half_open"
+        },
+        {
+          "t": 13288402.611587862,
+          "from": "half_open",
+          "to": "open"
+        },
+        {
+          "t": 13288405.61189635,
+          "from": "open",
+          "to": "half_open"
+        },
+        {
+          "t": 13288405.617478153,
+          "from": "half_open",
+          "to": "open"
+        },
+        {
+          "t": 13288408.64991835,
+          "from": "open",
+          "to": "half_open"
+        },
+        {
+          "t": 13288409.020836337,
+          "from": "half_open",
+          "to": "closed"
+        }
+      ]
+    },
+    "breaker_samples": [
+      {
+        "t": 0.02573779784142971,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 0.2989703547209501,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 0.5509389322251081,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 0.802536953240633,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 1.0547055192291737,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 1.3079372718930244,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 1.560281876474619,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 1.8145670909434557,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 2.067021129652858,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 2.319467833265662,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 2.5723372511565685,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 2.8243646267801523,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 3.0773651637136936,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 3.3300887029618025,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 3.583102226257324,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 3.8363808505237103,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 4.088277326896787,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 4.3418003506958485,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 4.593368284404278,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 4.845914103090763,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 5.098435930907726,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 5.350684342905879,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 5.602821612730622,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 5.855260407552123,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 6.107840310782194,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 6.359814178198576,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 6.613014062866569,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 6.864801540970802,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 7.1167233400046825,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 7.369075147435069,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 7.620788125321269,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 7.875983323901892,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 8.129758778959513,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 8.38193684257567,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 8.635074686259031,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 8.886613750830293,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 9.13918074592948,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 9.393258875235915,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 9.645198583602905,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 9.896996075287461,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 10.149418720975518,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 10.441087929531932,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 10.692938145250082,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 10.944633884355426,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 11.19645425863564,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 11.450713258236647,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 11.702456381171942,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 11.95393755286932,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 12.206183174625039,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 12.458268735557795,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 12.710583984851837,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 12.961915738880634,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 13.214191095903516,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 13.479557670652866,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 13.731564711779356,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 13.983848262578249,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 14.23590724542737,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 14.487433578819036,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 14.740669779479504,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 14.99316532164812,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 15.245893636718392,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 15.498853398486972,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 15.751926144585013,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 16.004894483834505,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 16.258282486349344,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 16.510359186679125,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 16.7632028888911,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 17.014786291867495,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 17.267541320994496,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 17.52198750898242,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 17.774618610739708,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 18.028980884701014,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 18.282290482893586,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 18.534997118636966,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 18.786519596353173,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 19.03858957439661,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 19.290543742477894,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 19.543044166639447,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 19.795577550306916,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 20.04786839336157,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 20.299649426713586,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 20.551267193630338,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 20.803482754155993,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 21.05591942742467,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 21.307922245934606,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 21.559805577620864,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 21.811246566474438,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 22.083814531564713,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 22.34422057121992,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 22.599494118243456,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 22.853615967556834,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 23.107568303123116,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 23.3647942263633,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 23.620989870280027,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 23.873553037643433,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 24.126059725880623,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 24.37894785962999,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 24.632181499153376,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 24.88510679639876,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 25.137185221537948,
+        "gpu3090": "closed",
+        "gpu4090": "open"
+      },
+      {
+        "t": 25.39053315296769,
+        "gpu3090": "closed",
+        "gpu4090": "half_open"
+      },
+      {
+        "t": 25.643057510256767,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 25.895098134875298,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 26.148994775488973,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 26.40135202370584,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 26.653805186972022,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 26.907984202727675,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 27.161089515313506,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 27.414355551823974,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 27.66733759827912,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 27.932025901973248,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 28.184995882213116,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 28.438096191734076,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 28.690777534618974,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 28.944078266620636,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 29.196446035057306,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 29.452625557780266,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 29.705376053228974,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 29.959929451346397,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 30.21230135858059,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 30.465107871219516,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 30.717861579731107,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 30.970275927335024,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 31.22242589108646,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 31.47624497488141,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 31.729979138821363,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 31.98390520364046,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 32.23675643838942,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 32.490545550361276,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 32.74263319373131,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 32.996080454438925,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 33.24876090697944,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 33.5005596652627,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 33.752705078572035,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 34.005773739889264,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 34.25926306657493,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 34.511961007490754,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 34.77967305108905,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 35.033631425350904,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 35.28713299147785,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 35.54045505821705,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 35.79274528287351,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 36.045170087367296,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 36.29798209108412,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 36.55074328556657,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 36.803578877821565,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 37.05653705820441,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 37.30883814394474,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 37.56053750216961,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 37.81304753758013,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 38.065194707363844,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 38.317329155281186,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 38.56916899047792,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 38.82107778638601,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 39.07319478318095,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 39.324921403080225,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 39.57651042379439,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      },
+      {
+        "t": 39.829967027530074,
+        "gpu3090": "closed",
+        "gpu4090": "closed"
+      }
+    ],
+    "breaker_first_open_s": 10.15,
+    "breaker_reclosed_s": 25.64,
+    "requests_around_kill": {
+      "window_s": [
+        9.149418720975518,
+        15.149418720975518
+      ],
+      "requests": 5398,
+      "failed": 0,
+      "retried": 17,
+      "max_latency_s": 0.07400292530655861
+    }
+  },
+  "usage": {
+    "tenants": {
+      "alpha": {
+        "requests": 43397,
+        "prompt_tokens": 347176,
+        "completion_tokens": 173588,
+        "cost_usd": 135.85799999989237,
+        "by_backend": {
+          "gpu3090": {
+            "requests": 25783,
+            "prompt_tokens": 206264,
+            "completion_tokens": 103132,
+            "cost_usd": 61.87920000002771
+          },
+          "gpu4090": {
+            "requests": 17614,
+            "prompt_tokens": 140912,
+            "completion_tokens": 70456,
+            "cost_usd": 73.97879999997812
+          }
+        }
+      },
+      "beta": {
+        "requests": 43394,
+        "prompt_tokens": 347152,
+        "completion_tokens": 173576,
+        "cost_usd": 136.74359999989457,
+        "by_backend": {
+          "gpu4090": {
+            "requests": 18110,
+            "prompt_tokens": 144880,
+            "completion_tokens": 72440,
+            "cost_usd": 76.06199999997679
+          },
+          "gpu3090": {
+            "requests": 25284,
+            "prompt_tokens": 202272,
+            "completion_tokens": 101136,
+            "cost_usd": 60.681600000026954
+          }
+        }
+      }
+    },
+    "failovers": 20
+  }
+}
