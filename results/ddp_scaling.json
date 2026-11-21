@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-21T14:10:13Z",
+    "git_sha": "812b42007a915de846d780a4e24b86afb351b340",
+    "torch": "2.5.1+cu121",
+    "cuda_runtime": "12.1",
+    "python": "3.10.12",
+    "command": "bench_ddp.py",
+    "cuda_visible_devices": null,
+    "gpus": [
+      "NVIDIA GeForce RTX 3090",
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "driver": "545.29.06"
+  },
+  "config": "lecture 6L/6H/384d, block 256, batch 64 per GPU, bf16 + SDPA, no compile",
+  "steps": 600,
+  "single_gpu_tokens_per_s": {
+    "rtx3090": 450429.9472395129,
+    "rtx4090": 976592.2930554438
+  },
+  "ddp_tokens_per_s": 825398.4716611472,
+  "efficiency_vs_sum": 0.5784061722055169,
+  "efficiency_vs_2x_slowest": 0.916234007884746,
+  "speedup_vs_fastest_single": 0.8451822500858985
+}
