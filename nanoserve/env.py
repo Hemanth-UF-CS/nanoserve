@@ -27,10 +27,13 @@ def git_sha() -> str:
     return sha + ("-dirty" if dirty else "")
 
 
+_START_SHA = git_sha()  # the code that is running, even if commits land while it runs
+
+
 def run_metadata() -> dict[str, Any]:
     meta: dict[str, Any] = {
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "git_sha": git_sha(),
+        "git_sha": _START_SHA,
         "torch": torch.__version__,
         "cuda_runtime": torch.version.cuda,
         "python": platform.python_version(),
