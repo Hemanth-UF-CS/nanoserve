@@ -27,6 +27,7 @@ from nanoserve.data import (
     shakespeare_text,
     train_val_split,
 )
+from nanoserve.env import write_result
 from nanoserve.model import GPT, GPTConfig, load_checkpoint, save_checkpoint
 
 
@@ -36,6 +37,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--init-from", default=None, help="checkpoint to fine-tune from")
     p.add_argument("--out", default=None, help="checkpoint path to write at the end")
     p.add_argument("--log", default=None, help="JSONL file for eval-interval metrics")
+    p.add_argument("--results", default=None, help="summary JSON (with run metadata)")
     p.add_argument("--sample-out", default=None, help="write a generated sample here")
     p.add_argument("--sample-chars", type=int, default=2000)
     p.add_argument("--n-layer", type=int, default=6)
@@ -211,8 +213,11 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
         "tokens_per_step": tokens_per_step,
         "tokens_per_s": tokens_per_step * timed_steps / timed_s if timed_s else math.nan,
         "final": history[-1] if history else None,
+        "best_val": min(history, key=lambda r: r["val_loss"]) if history else None,
         "wall_s": time.perf_counter() - t_start,
     }
+    if master and args.results:
+        write_result(args.results, {"args": vars(args), "summary": summary, "history": history})
     if master and args.out:
         save_checkpoint(args.out, model, tok.vocab, train_args=vars(args), summary=summary)
     if master and args.sample_out:
