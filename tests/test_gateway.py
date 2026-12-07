@@ -1,6 +1,8 @@
 import asyncio
 
 import pytest
+from aiohttp import web
+from aiohttp.test_utils import TestServer
 from fastapi import HTTPException
 
 from nanoserve.gateway import (
@@ -139,3 +141,90 @@ def test_auth_and_rate_limit():
     with pytest.raises(HTTPException) as e:
         gw.check_rate("alpha")
     assert e.value.status_code == 429
+
+
+@pytest.mark.parametrize("invalid_payload", [None, {"usage": {}}, {"usage": {"total_tokens": 1}}])
+def test_invalid_usage_fails_over_without_partial_accounting(invalid_payload):
+    def handler(method, host, body):
+        return (200, invalid_payload) if host == "cheap" else _ok(method, host, body)
+
+    gw, _ = _gateway(handler, threshold=1)
+    result = asyncio.run(gw.complete({"prompt": "1"}, "alpha"))
+    assert result["gateway"] == {"backend": "pricey", "attempts": 2}
+    assert gw.backends[0].breaker.state == OPEN
+    assert list(gw.usage["alpha"]["by_backend"]) == ["pricey"]
+
+
+def test_cancelled_half_open_request_releases_probe(monkeypatch):
+    async def scenario():
+        gw, upstream = _gateway(_ok, threshold=1)
+        cheap = gw.backends[0]
+        cheap.breaker.record_failure(0)
+        cheap.breaker.opened_at -= 120
+        entered = asyncio.Event()
+        request = upstream.request
+
+        async def block(*args):
+            entered.set()
+            await asyncio.Future()
+
+        monkeypatch.setattr(upstream, "request", block)
+        task = asyncio.create_task(gw.complete({"prompt": "1"}, "alpha"))
+        await asyncio.wait_for(entered.wait(), timeout=1)
+        assert cheap.breaker.state == HALF_OPEN and cheap.breaker.probing
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert cheap.inflight == 0
+        monkeypatch.setattr(upstream, "request", request)
+        result = await gw.complete({"prompt": "1"}, "alpha")
+        assert result["gateway"]["backend"] == "cheap"
+        assert cheap.breaker.state == CLOSED
+
+    asyncio.run(scenario())
+
+
+def test_stale_attempt_does_not_release_half_open_probe():
+    b = CircuitBreaker(failure_threshold=1, cooldown_s=10)
+    stale = b.on_attempt(0)
+    b.record_failure(1, b.on_attempt(0))
+    probe = b.on_attempt(11)
+    b.record_success(12, stale)
+    assert b.state == HALF_OPEN and not b.allow(12)
+    b.record_success(13, probe)
+    assert b.state == CLOSED
+
+
+@pytest.mark.parametrize("status, expected", [(200, "pricey"), (502, "pricey"), (400, None)])
+def test_gateway_handles_non_json_upstream_http_responses(status, expected):
+    async def scenario():
+        async def plain_text(_):
+            return web.Response(status=status, text="proxy page")
+
+        async def valid(_):
+            return web.json_response(_ok(None, None, None)[1])
+
+        good_app, bad_app = web.Application(), web.Application()
+        good_app.router.add_post("/v1/completions", valid)
+        bad_app.router.add_post("/v1/completions", plain_text)
+        async with TestServer(good_app) as good, TestServer(bad_app) as bad:
+            gw = Gateway(
+                [
+                    Backend("cheap", str(bad.make_url("/")).rstrip("/"), 0.1, CircuitBreaker()),
+                    Backend("pricey", str(good.make_url("/")).rstrip("/"), 1.0, CircuitBreaker()),
+                ],
+                {},
+            )
+            try:
+                if expected is None:
+                    with pytest.raises(HTTPException) as e:
+                        await gw.complete({"prompt": "1"}, "alpha")
+                    assert e.value.status_code == 400
+                    assert gw.failovers == 0
+                else:
+                    result = await gw.complete({"prompt": "1"}, "alpha")
+                    assert result["gateway"] == {"backend": expected, "attempts": 2}
+            finally:
+                await gw.upstream.close()
+
+    asyncio.run(scenario())

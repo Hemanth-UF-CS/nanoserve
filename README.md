@@ -139,9 +139,9 @@ The chapter-by-chapter version is in [`lectures/README.md`](lectures/README.md).
   Selection is on dev, and only test numbers are reported.
 - **Gateway: least-inflight routing with ties going to the cheaper backend.** The breaker has
   closed, open and half-open states and claims exactly one probe, and a background health
-  loop closes it again. A backend's 4xx is passed through to the client and never
-  retried; connection errors and 5xx fail over to the next backend. Usage is held in memory, where real deployments write it to a
-  metering pipeline.
+  loop closes it again. A backend's 4xx is passed through to the client without a retry.
+  Connection errors, 5xx responses, and successful responses with unusable token accounting
+  fail over to the next backend. Usage counters are kept in memory.
 - **The engine runs on its own thread, fed through a queue**, so the asyncio server never
   blocks on GPU work. Tokens go back to each request's asyncio queue for SSE.
 

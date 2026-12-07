@@ -6,8 +6,8 @@
         --tenant key-alpha=alpha --tenant key-beta=beta
 
 Routing picks the backend with the fewest in-flight requests among those whose breaker
-admits traffic (ties go to the cheaper one). A connection error, timeout or 5xx counts as a
-failure: the request is retried on the next backend (completions are idempotent), and after
+admits traffic (ties go to the cheaper one). A connection error, timeout, 5xx or invalid
+success response counts as a failure: the request is retried on the next backend, and after
 ``failure_threshold`` consecutive failures the backend's breaker opens for ``cooldown_s``.
 After the cooldown one probe is let through (half-open); success closes the breaker.
 
@@ -38,6 +38,7 @@ from prometheus_client import (
 )
 
 CLOSED, OPEN, HALF_OPEN = "closed", "open", "half_open"
+USAGE_FIELDS = ("prompt_tokens", "completion_tokens", "total_tokens")
 
 
 @dataclass
@@ -49,11 +50,13 @@ class CircuitBreaker:
     opened_at: float = 0.0
     probing: bool = False
     events: list[dict[str, Any]] = field(default_factory=list)
+    _generation: int = field(default=0, init=False)
 
     def _transition(self, new: str, now: float) -> None:
         if new != self.state:
             self.events.append({"t": now, "from": self.state, "to": new})
             self.state = new
+            self._generation += 1
 
     def allow(self, now: float) -> bool:
         """Would this breaker admit a request now? (No side effects.)"""
@@ -63,19 +66,28 @@ class CircuitBreaker:
             return now - self.opened_at >= self.cooldown_s
         return not self.probing
 
-    def on_attempt(self, now: float) -> None:
+    def on_attempt(self, now: float) -> int:
         """Called for the backend actually chosen; claims the single half-open probe."""
         if self.state == OPEN and now - self.opened_at >= self.cooldown_s:
             self._transition(HALF_OPEN, now)
         if self.state == HALF_OPEN:
             self.probing = True
+        return self._generation
 
-    def record_success(self, now: float) -> None:
+    def abandon_attempt(self, generation: int) -> None:
+        if generation == self._generation and self.state == HALF_OPEN:
+            self.probing = False
+
+    def record_success(self, now: float, generation: int | None = None) -> None:
+        if generation is not None and generation != self._generation:
+            return
         self.failures = 0
         self.probing = False
         self._transition(CLOSED, now)
 
-    def record_failure(self, now: float) -> None:
+    def record_failure(self, now: float, generation: int | None = None) -> None:
+        if generation is not None and generation != self._generation:
+            return
         self.failures += 1
         self.probing = False
         if self.state == HALF_OPEN or self.failures >= self.failure_threshold:
@@ -143,7 +155,14 @@ class AiohttpUpstream:
         timeout = aiohttp.ClientTimeout(total=timeout_s, sock_connect=1.0)
         try:
             async with self.session.request(method, url, json=body, timeout=timeout) as r:
-                data = await r.json(content_type=None)
+                if method == "GET" or r.status >= 500:
+                    return r.status, None
+                try:
+                    data = await r.json(content_type=None)
+                except ValueError as e:
+                    if 400 <= r.status < 500:
+                        return r.status, {"detail": f"upstream returned HTTP {r.status}"}
+                    raise UpstreamError("invalid response JSON") from e
                 return r.status, data
         except (aiohttp.ClientError, asyncio.TimeoutError) as e:
             raise UpstreamError(type(e).__name__) from e
@@ -155,6 +174,13 @@ class AiohttpUpstream:
 
 def _usage_row() -> dict[str, Any]:
     return {"requests": 0, "prompt_tokens": 0, "completion_tokens": 0, "cost_usd": 0.0}
+
+
+def _valid_usage(data: Any) -> bool:
+    usage = data.get("usage") if isinstance(data, dict) else None
+    return isinstance(usage, dict) and all(
+        type(usage.get(field)) is int and usage[field] >= 0 for field in USAGE_FIELDS
+    )
 
 
 class Gateway:
@@ -225,7 +251,7 @@ class Gateway:
                 self.failovers += 1
                 self.m_failover.inc()
             tried.add(backend.name)
-            backend.breaker.on_attempt(time.monotonic())
+            generation = backend.breaker.on_attempt(time.monotonic())
             backend.inflight += 1
             status, data = 0, None
             try:
@@ -234,17 +260,21 @@ class Gateway:
                 )
             except UpstreamError as e:
                 ok, last_error = False, f"{backend.name}: {e}"
+            except asyncio.CancelledError:
+                backend.breaker.abandon_attempt(generation)
+                raise
             else:
-                ok = status < 500
-                last_error = f"{backend.name}: HTTP {status}"
+                ok = 400 <= status < 500 or (200 <= status < 300 and _valid_usage(data))
+                reason = "invalid completion usage" if 200 <= status < 300 else f"HTTP {status}"
+                last_error = f"{backend.name}: {reason}"
             finally:
                 backend.inflight -= 1
             now = time.monotonic()
             self.m_upstream.labels(backend.name, str(ok)).inc()
             if not ok:
-                backend.breaker.record_failure(now)
+                backend.breaker.record_failure(now, generation)
                 continue
-            backend.breaker.record_success(now)
+            backend.breaker.record_success(now, generation)
             if status >= 400:
                 detail = data.get("detail", data) if isinstance(data, dict) else data
                 raise HTTPException(status, detail)
@@ -269,14 +299,17 @@ class Gateway:
             for b in self.backends:
                 if b.breaker.state == CLOSED or not b.breaker.allow(time.monotonic()):
                     continue
-                b.breaker.on_attempt(time.monotonic())
+                generation = b.breaker.on_attempt(time.monotonic())
                 try:
                     status, _ = await self.upstream.request("GET", f"{b.url}/health", None, 1.0)
                     healthy = status == 200
                 except UpstreamError:
                     healthy = False
+                except asyncio.CancelledError:
+                    b.breaker.abandon_attempt(generation)
+                    raise
                 now = time.monotonic()
-                (b.breaker.record_success if healthy else b.breaker.record_failure)(now)
+                (b.breaker.record_success if healthy else b.breaker.record_failure)(now, generation)
 
 
 def build_app(gw: Gateway, health_interval_s: float = 1.0) -> FastAPI:
